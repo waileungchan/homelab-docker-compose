@@ -1,0 +1,98 @@
+services:
+
+  uptime-kuma:
+    image: louislam/uptime-kuma:2.5.13
+    container_name: uptime-kuma
+    networks:
+      - homelab
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./Uptime-Kuma:/app/data
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    container_name: prometheus
+    networks:
+      - homelab
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./Prometheus/data:/prometheus
+      - ./Prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+
+  grafana:
+    image: grafana/grafana:13.1.12-slim
+    container_name: grafana
+    networks:
+      - homelab
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./Grafana:/var/lib/grafana
+
+  plex:
+    image: plexinc/pms-docker:latest
+    container_name: plex
+    network_mode: host
+    environment:
+      - PLEX_CLAIM=
+      - PLEX_ADVERTISE_URLS=
+      - TZ=Asia/Hong_Kong
+    volumes:
+      - ./Plex/config:/config
+      - ./Plex/transcode:/transcode
+      - /mnt/ssd/Movies:/data/movies
+      - /mnt/ssd/tv-shows:/data/tv-shows
+      - /mnt/ssd/Music:/data/music
+      - /mnt/ssd/F1:/data/f1
+    devices:
+      - /dev/dri:/dev/dri
+    restart: unless-stopped
+
+  cyberchef:
+    image: ghcr.io/gchq/cyberchef:latest
+    container_name: cyberchef
+    networks:
+      - homelab
+    ports:
+      - "8090:8080"
+    restart: unless-stopped
+
+  stirling-pdf:
+    image: docker.stirlingpdf.com/stirlingtools/stirling-pdf:latest
+    container_name: stirling-pdf
+    networks:
+      - homelab
+    ports:
+      - "8100:8080"
+    volumes:
+      - ./StirlingPDF/trainingData:/usr/share/tessdata
+      - ./StirlingPDF/extraConfigs:/configs
+      - ./StirlingPDF/customFiles:/customFiles/
+      - ./StirlingPDF/logs:/logs/
+      - ./StirlingPDF/pipeline:/pipeline/
+    environment:
+      - DOCKER_ENABLE_SECURITY=false
+      - LANGS=en_US
+    restart: unless-stopped
+
+  vaultwarden:
+    image: vaultwarden/server:1.37.5-alpine
+    container_name: vaultwarden
+    networks:
+      - homelab
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    environment:
+      - SIGNUPS_ALLOWED=false
+    volumes:
+      - ./Vaultwarden:/data/
+
+networks:
+  homelab:

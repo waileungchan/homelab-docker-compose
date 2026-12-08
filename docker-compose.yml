@@ -46,10 +46,10 @@ services:
     volumes:
       - ./Plex/config:/config
       - ./Plex/transcode:/transcode
-      - /mnt/ssd/Movies:/data/movies
+      - /mnt/ssd/movies:/data/movies
       - /mnt/ssd/tv-shows:/data/tv-shows
-      - /mnt/ssd/Music:/data/music
-      - /mnt/ssd/F1:/data/f1
+      - /mnt/ssd/music:/data/music
+      - /mnt/ssd/f1:/data/f1
     devices:
       - /dev/dri:/dev/dri
     restart: unless-stopped
